@@ -276,24 +276,22 @@ def get_route(
     # 1. Check commuter_id or coordinate-key cache
     if commuter_id and commuter_id in cache["routes"]:
         cached = dict(cache["routes"][commuter_id])
-        _LAST_ROUTING_STATUS = {
-            "degraded": cached.get("source") == "cache_fallback",
-            "provider": cached.get("source", "cache"),
-            "message": (
-                "Routing API offline; using cached corridor fallback routes."
-                if cached.get("source") == "cache_fallback"
-                else "Serving pre-cached OSRM/road routes."
-            ),
-        }
+        if not force_offline:
+            _LAST_ROUTING_STATUS = {
+                "degraded": False,
+                "provider": cached.get("source", "cache"),
+                "message": "Serving pre-cached OSRM/corridor routes from routes.json.",
+            }
         return cached
 
     if key in cache["detours"]:
         cached = dict(cache["detours"][key])
-        _LAST_ROUTING_STATUS = {
-            "degraded": cached.get("source") == "cache_fallback",
-            "provider": cached.get("source", "cache"),
-            "message": "Serving cached detour route.",
-        }
+        if force_offline:
+            _LAST_ROUTING_STATUS = {
+                "degraded": True,
+                "provider": "cache_fallback",
+                "message": "Live routing API unavailable; using cached Bengaluru corridor fallback.",
+            }
         return cached
 
     # 2. Try live OSRM / ORS if allowed and not forced offline
@@ -313,11 +311,12 @@ def get_route(
         }
     else:
         result = _synthetic_route(points)
-        _LAST_ROUTING_STATUS = {
-            "degraded": True,
-            "provider": "cache_fallback",
-            "message": "Live routing API unavailable; using cached Bengaluru corridor fallback.",
-        }
+        if allow_live or force_offline:
+            _LAST_ROUTING_STATUS = {
+                "degraded": True,
+                "provider": "cache_fallback",
+                "message": "Live routing API unavailable; using cached Bengaluru corridor fallback.",
+            }
 
     # Persist to in-memory cache; only flush to disk when a real live route was fetched
     with _CACHE_LOCK:

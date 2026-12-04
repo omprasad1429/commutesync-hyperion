@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -43,6 +44,7 @@ router = APIRouter()
 
 # In-memory state tracking current active dataset ("300" or "sample24")
 _ACTIVE_DATASET = {"mode": "300"}
+_POOL_BUILD_LOCK = threading.Lock()
 
 
 class RouteEstimateRequest(BaseModel):
@@ -114,59 +116,60 @@ def _ensure_pools_for_day(
     offices_map: dict[str, dict[str, Any]],
     routes_map: dict[str, dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    existing = db.query(PoolModel).filter(PoolModel.day == day).all()
-    if existing:
-        comm_map = {c["id"]: c for c in commuters}
-        result = []
-        for p in existing:
-            mids = json.loads(p.member_ids)
-            drv = comm_map.get(p.driver_id) if p.driver_id else None
-            oid = drv["office_id"] if drv else (comm_map[mids[0]]["office_id"] if mids and mids[0] in comm_map else "ETV")
-            result.append(
-                {
-                    "id": p.id,
-                    "day": p.day,
-                    "mode": p.mode,
-                    "office_id": oid,
-                    "driver_id": p.driver_id,
-                    "driver_name": drv["name"] if drv else f"Tech Park Shuttle ({oid})",
-                    "member_ids": mids,
-                    "member_names": [comm_map[m]["name"] for m in mids if m in comm_map],
-                    "pickup_order": json.loads(p.pickup_order),
-                    "total_km": p.total_km,
-                    "detour_min": p.detour_min,
-                    "score": p.score,
-                    "shared_days": p.shared_days,
-                    "core_days": json.loads(p.core_days),
-                    "stability": f"{p.shared_days} core day(s)" if p.shared_days else f"Valid on {day}",
-                    "route_geojson": json.loads(p.route_geojson) if p.route_geojson else None,
-                    "status": p.status,
-                    "seats_left": max(0, (4 - len(mids)) if p.mode == "car" else (12 - len(mids) if p.mode == "shuttle" else 0)),
-                }
-            )
-        return result
+    with _POOL_BUILD_LOCK:
+        existing = db.query(PoolModel).filter(PoolModel.day == day).all()
+        if existing:
+            comm_map = {c["id"]: c for c in commuters}
+            result = []
+            for p in existing:
+                mids = json.loads(p.member_ids)
+                drv = comm_map.get(p.driver_id) if p.driver_id else None
+                oid = drv["office_id"] if drv else (comm_map[mids[0]]["office_id"] if mids and mids[0] in comm_map else "ETV")
+                result.append(
+                    {
+                        "id": p.id,
+                        "day": p.day,
+                        "mode": p.mode,
+                        "office_id": oid,
+                        "driver_id": p.driver_id,
+                        "driver_name": drv["name"] if drv else f"Tech Park Shuttle ({oid})",
+                        "member_ids": mids,
+                        "member_names": [comm_map[m]["name"] for m in mids if m in comm_map],
+                        "pickup_order": json.loads(p.pickup_order),
+                        "total_km": p.total_km,
+                        "detour_min": p.detour_min,
+                        "score": p.score,
+                        "shared_days": p.shared_days,
+                        "core_days": json.loads(p.core_days),
+                        "stability": f"{p.shared_days} core day(s)" if p.shared_days else f"Valid on {day}",
+                        "route_geojson": json.loads(p.route_geojson) if p.route_geojson else None,
+                        "status": p.status,
+                        "seats_left": max(0, (4 - len(mids)) if p.mode == "car" else (12 - len(mids) if p.mode == "shuttle" else 0)),
+                    }
+                )
+            return result
 
-    computed = build_pools_for_day(commuters, offices_map, routes_map, day=day)
-    for p in computed:
-        db.add(
-            PoolModel(
-                id=p["id"],
-                day=day,
-                mode=p["mode"],
-                driver_id=p.get("driver_id"),
-                member_ids=json.dumps(p["member_ids"]),
-                pickup_order=json.dumps(p["pickup_order"]),
-                total_km=p["total_km"],
-                detour_min=p["detour_min"],
-                score=p["score"],
-                status=p.get("status", "suggested"),
-                shared_days=p.get("shared_days", 1),
-                core_days=json.dumps(p.get("core_days", [day])),
-                route_geojson=json.dumps(p.get("route_geojson")),
+        computed = build_pools_for_day(commuters, offices_map, routes_map, day=day)
+        for p in computed:
+            db.add(
+                PoolModel(
+                    id=p["id"],
+                    day=day,
+                    mode=p["mode"],
+                    driver_id=p.get("driver_id"),
+                    member_ids=json.dumps(p["member_ids"]),
+                    pickup_order=json.dumps(p["pickup_order"]),
+                    total_km=p["total_km"],
+                    detour_min=p["detour_min"],
+                    score=p["score"],
+                    status=p.get("status", "suggested"),
+                    shared_days=p.get("shared_days", 1),
+                    core_days=json.dumps(p.get("core_days", [day])),
+                    route_geojson=json.dumps(p.get("route_geojson")),
+                )
             )
-        )
-    db.commit()
-    return computed
+        db.commit()
+        return computed
 
 
 @router.get("/commuters")
