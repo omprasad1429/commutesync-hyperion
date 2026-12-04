@@ -1,0 +1,27 @@
+# Team Ownership Map (Hyperion 2026 | Problem Statement PS 3.1)
+# Team 1: Geospatial / Backend Lead
+/app/api/               @omprasad1429
+/app/routing/           @omprasad1429
+/app/matching/          @omprasad1429
+/app/main.py            @omprasad1429
+
+# Team 2: Frontend / Map Lead
+/web/src/components/map/       @omprasad1429
+/web/src/components/controls/  @omprasad1429
+/web/src/components/pools/     @omprasad1429
+/web/src/store/                @omprasad1429
+/web/src/App.jsx               @omprasad1429
+
+# Team 3: Data & Impact Lead
+/config.yaml            @omprasad1429
+/data/                  @omprasad1429
+/app/data_layer/        @omprasad1429
+/app/impact/            @omprasad1429
+/tests/                 @omprasad1429
+
+# Team 4: Product / Demo Lead
+/web/src/components/trust/     @omprasad1429
+/web/src/components/demo/      @omprasad1429
+/web/src/components/commuter/  @omprasad1429
+/docs/                  @omprasad1429
+/README.md              @omprasad1429

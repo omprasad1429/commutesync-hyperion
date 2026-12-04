@@ -1,0 +1,47 @@
+# CommuteSync configuration (Hyperion 2026 | Problem Statement PS 3.1)
+# All emission factors, thresholds, and weights marked 'assumption' are planning values.
+
+routing:
+  provider: osrm
+  cache_file: data/routes.json
+  timeout_s: 8
+
+matching:
+  buffer_m: 500
+  min_overlap: 0.60
+  max_detour_min: 10
+  max_detour_pct: 0.15
+  max_car_occupancy: 4
+  office_cluster_km: 1.5
+  weights:
+    overlap: 0.40
+    time: 0.20
+    roster: 0.20
+    detour: 0.10
+    trust: 0.10
+
+shuttle:
+  eps_km: 1.2
+  min_samples: 8 # use eps 3.0, min 4 for the 24-person sample
+  sample_eps_km: 3.0
+  sample_min_samples: 4
+
+first_last_mile:
+  home_to_stop_km: 3.0
+  stop_to_office_km: 2.5
+
+privacy:
+  home_offset_m: 250
+
+emissions_kg_per_km:
+  car_petrol: 0.15
+  car_diesel: 0.17
+  shuttle: 0.03
+  metro: 0.03
+  escooter: 0.02
+  ebike: 0.01
+  cycle: 0.0
+
+equivalents:
+  kg_co2_per_tree_year: 21
+  kg_co2_per_litre_petrol: 2.3
