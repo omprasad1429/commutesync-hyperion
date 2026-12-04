@@ -29,14 +29,52 @@ export default function CommuterPanel() {
 
   if (!selectedCommuterDetail) {
     return (
-      <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/90 p-6 text-center shadow-lg">
-        <Car className="mb-3 h-10 w-10 text-sky-400/70" />
-        <h3 className="text-sm font-bold text-white">Select a Commuter Pin on the Map</h3>
-        <p className="mt-1.5 max-w-xs text-xs text-slate-400">
-          Click any home pin or use the scenario buttons (<strong className="text-emerald-300">E006</strong>,{" "}
-          <strong className="text-amber-300">E024</strong>, <strong className="text-sky-300">E010</strong>) to inspect
-          explainable route overlap, detour minutes, roster stability, and first/last-mile transit options.
-        </p>
+      <div className="flex h-full flex-col justify-center rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-lg">
+        <div className="text-center">
+          <Car className="mx-auto mb-2.5 h-8 w-8 text-sky-400/80" />
+          <h3 className="text-sm font-bold text-white">Find a Carpool or Transit Match</h3>
+          <p className="mt-1 text-xs text-slate-400">
+            Click any pin on the map, or try one of these sample commuters:
+          </p>
+        </div>
+        <div className="mt-3 space-y-1.5">
+          <button
+            onClick={() => selectCommuter("E006")}
+            className="flex w-full items-center justify-between rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-2 text-left text-xs hover:border-emerald-500/60 hover:bg-slate-800/70"
+          >
+            <div>
+              <div className="font-semibold text-white">Sneha Kulkarni (E006)</div>
+              <div className="text-[11px] text-slate-400">Bellandur → Embassy Tech Village • 08:20</div>
+            </div>
+            <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+              High Match
+            </span>
+          </button>
+          <button
+            onClick={() => selectCommuter("E010")}
+            className="flex w-full items-center justify-between rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-2 text-left text-xs hover:border-sky-500/60 hover:bg-slate-800/70"
+          >
+            <div>
+              <div className="font-semibold text-white">Lakshmi Bhat (E010)</div>
+              <div className="text-[11px] text-slate-400">Yelahanka → Manyata Tech Park • 08:35</div>
+            </div>
+            <span className="rounded-md bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+              North Corridor
+            </span>
+          </button>
+          <button
+            onClick={() => selectCommuter("E024")}
+            className="flex w-full items-center justify-between rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-2 text-left text-xs hover:border-amber-500/60 hover:bg-slate-800/70"
+          >
+            <div>
+              <div className="font-semibold text-white">Ishita Banerjee (E024)</div>
+              <div className="text-[11px] text-slate-400">Bellandur → Embassy Tech Village • 06:45</div>
+            </div>
+            <span className="rounded-md bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+              Early / No Match
+            </span>
+          </button>
+        </div>
       </div>
     );
   }
