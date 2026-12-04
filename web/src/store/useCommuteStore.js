@@ -23,7 +23,7 @@ export const useCommuteStore = create((set, get) => ({
     womenOnly: false,
     vehicle: "",
     mode: "",
-    showStops: true,
+    showStops: false,
     clusterPins: true,
     showTraffic: true,
   },
@@ -103,22 +103,26 @@ export const useCommuteStore = create((set, get) => ({
       park: filters.park,
     }).toString();
 
-    const [commRes, poolRes, impRes] = await Promise.all([
-      apiJson(`/commuters?${qs}`),
-      apiJson(`/pools?${poolQs}`),
-      apiJson(`/impact?scope=park&day=${day}`),
-    ]);
+    try {
+      const [commRes, poolRes, impRes] = await Promise.all([
+        apiJson(`/commuters?${qs}`),
+        apiJson(`/pools?${poolQs}`),
+        apiJson(`/impact?scope=park&day=${day}`),
+      ]);
 
-    set({
-      commuters: commRes.commuters || [],
-      dataset: commRes.dataset || get().dataset,
-      pools: poolRes.pools || [],
-      impact: impRes,
-      routingStatus: commRes.routing_status || get().routingStatus,
-    });
+      set({
+        commuters: commRes.commuters || [],
+        dataset: commRes.dataset || get().dataset,
+        pools: poolRes.pools || [],
+        impact: impRes,
+        routingStatus: commRes.routing_status || get().routingStatus,
+      });
 
-    if (selectedCommuterId) {
-      await get().selectCommuter(selectedCommuterId);
+      if (selectedCommuterId) {
+        await get().selectCommuter(selectedCommuterId);
+      }
+    } catch (err) {
+      get().setToast(`Failed to refresh ${day} data: ${err.message}`, "error");
     }
   },
 
@@ -255,7 +259,7 @@ export const useCommuteStore = create((set, get) => ({
           womenOnly: false,
           vehicle: "",
           mode: "",
-          showStops: true,
+          showStops: false,
           clusterPins: true,
           showTraffic: true,
         },

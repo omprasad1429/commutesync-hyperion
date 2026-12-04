@@ -14,7 +14,7 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet.markercluster";
-import { Crosshair, Navigation, Route, Train } from "lucide-react";
+import { Crosshair, Layers, Route } from "lucide-react";
 import { useCommuteStore } from "../../store/useCommuteStore";
 
 const BENGALURU_CENTER = [12.955, 77.665];
@@ -203,6 +203,8 @@ export default function CommuteMap({ flyTarget }) {
     forceOfflineRouting,
     setForceOfflineRouting,
   } = useCommuteStore();
+
+  const [showLayers, setShowLayers] = React.useState(false);
 
   const selectedCommuter = useMemo(
     () => commuters.find((c) => c.id === selectedCommuterId) || null,
@@ -427,19 +429,19 @@ export default function CommuteMap({ flyTarget }) {
         )}
       </MapContainer>
 
-      {/* Floating Map Action Bar */}
-      <div className="pointer-events-none absolute left-3 top-3 z-[1000] flex flex-wrap items-center gap-2">
+      {/* Clean Floating Map Action Bar (Top-Right so Leaflet +/- zoom stays clear) */}
+      <div className="pointer-events-none absolute right-3 top-3 z-[1000] flex items-center gap-2">
         <button
           onClick={locateUser}
-          className="pointer-events-auto flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-sky-300 shadow-lg backdrop-blur hover:bg-slate-800"
-          title="Track live GPS location"
+          className="pointer-events-auto flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-sky-300 shadow-lg backdrop-blur hover:bg-slate-800"
+          title="Show my current GPS location"
         >
           <Crosshair className="h-3.5 w-3.5" />
-          Live GPS
+          My Location
         </button>
         <button
           onClick={toggleRouteEstimator}
-          className={`pointer-events-auto flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur transition ${
+          className={`pointer-events-auto flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur transition ${
             routeEstimatorMode
               ? "border-rose-400 bg-rose-600/90 text-white"
               : "border-slate-700 bg-slate-900/90 text-slate-200 hover:bg-slate-800"
@@ -447,40 +449,48 @@ export default function CommuteMap({ flyTarget }) {
           title="Click two points on the map to estimate route"
         >
           <Route className="h-3.5 w-3.5" />
-          {routeEstimatorMode ? "Click Start & End..." : "Estimate Route"}
+          {routeEstimatorMode ? "Pick 2 Points..." : "Plan Route"}
         </button>
-        <button
-          onClick={() => useCommuteStore.getState().setFilter("showStops", !filters.showStops)}
-          className={`pointer-events-auto flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-lg backdrop-blur ${
-            filters.showStops
-              ? "border-violet-500/60 bg-violet-950/85 text-violet-200"
-              : "border-slate-700 bg-slate-900/90 text-slate-400"
-          }`}
-        >
-          <Train className="h-3.5 w-3.5" />
-          Stops
-        </button>
-        <button
-          onClick={() => useCommuteStore.getState().setFilter("showTraffic", !filters.showTraffic)}
-          className={`pointer-events-auto flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-lg backdrop-blur ${
-            filters.showTraffic
-              ? "border-amber-500/60 bg-amber-950/85 text-amber-200"
-              : "border-slate-700 bg-slate-900/90 text-slate-400"
-          }`}
-        >
-          <Navigation className="h-3.5 w-3.5" />
-          Traffic
-        </button>
-        <button
-          onClick={() => useCommuteStore.getState().setFilter("clusterPins", !filters.clusterPins)}
-          className={`pointer-events-auto rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-lg backdrop-blur ${
-            filters.clusterPins
-              ? "border-emerald-500/60 bg-emerald-950/85 text-emerald-200"
-              : "border-slate-700 bg-slate-900/90 text-slate-400"
-          }`}
-        >
-          Cluster Pins
-        </button>
+        <div className="pointer-events-auto relative">
+          <button
+            onClick={() => setShowLayers((v) => !v)}
+            className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-200 shadow-lg backdrop-blur hover:bg-slate-800"
+          >
+            <Layers className="h-3.5 w-3.5" />
+            Layers
+          </button>
+          {showLayers && (
+            <div className="absolute right-0 top-10 w-48 space-y-2 rounded-xl border border-slate-700 bg-slate-900/95 p-3 text-xs text-slate-200 shadow-2xl backdrop-blur">
+              <label className="flex cursor-pointer items-center justify-between">
+                <span>Traffic Corridors</span>
+                <input
+                  type="checkbox"
+                  checked={filters.showTraffic}
+                  onChange={() => useCommuteStore.getState().setFilter("showTraffic", !filters.showTraffic)}
+                  className="accent-sky-500"
+                />
+              </label>
+              <label className="flex cursor-pointer items-center justify-between">
+                <span>Metro & Bus Stops</span>
+                <input
+                  type="checkbox"
+                  checked={filters.showStops}
+                  onChange={() => useCommuteStore.getState().setFilter("showStops", !filters.showStops)}
+                  className="accent-sky-500"
+                />
+              </label>
+              <label className="flex cursor-pointer items-center justify-between">
+                <span>Cluster Map Pins</span>
+                <input
+                  type="checkbox"
+                  checked={filters.clusterPins}
+                  onChange={() => useCommuteStore.getState().setFilter("clusterPins", !filters.clusterPins)}
+                  className="accent-sky-500"
+                />
+              </label>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Route Estimator Result Pill */}

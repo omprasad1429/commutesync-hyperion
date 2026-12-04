@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Building2, Calendar, Filter, Search, ShieldCheck, Users } from "lucide-react";
+import { Calendar, Search, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { useCommuteStore } from "../../store/useCommuteStore";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
@@ -13,10 +13,11 @@ const COMPANIES = [
 ];
 
 export default function ControlBar({ onFlyTo }) {
-  const { day, dataset, filters, offices, commuters, setDay, setFilter, resetDemo, selectCommuter, searchPlaces } =
+  const { day, dataset, filters, offices, commuters, setDay, setFilter, resetDemo, searchPlaces } =
     useCommuteStore();
   const [query, setQuery] = useState("");
   const [places, setPlaces] = useState([]);
+  const [showMore, setShowMore] = useState(false);
 
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -31,94 +32,45 @@ export default function ControlBar({ onFlyTo }) {
   const inOfficeCount = commuters.filter((c) => c.in_office_today).length;
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-800 bg-slate-900/90 p-3 shadow-lg">
-      {/* Row 1: Mon-Fri Day Slider + Dataset Switcher + Scenario Shortcuts */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            <Calendar className="h-3.5 w-3.5 text-sky-400" />
-            Hybrid Day:
-          </span>
-          <div className="flex rounded-xl border border-slate-800 bg-slate-950 p-1">
-            {DAYS.map((d) => (
-              <button
-                key={d}
-                onClick={() => setDay(d)}
-                className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
-                  day === d
-                    ? "bg-sky-500 text-slate-950 shadow"
-                    : "text-slate-300 hover:bg-slate-800"
-                }`}
-              >
-                {d}
-                {d === "Thu" ? " ⚡" : ""}
-              </button>
-            ))}
-          </div>
-          <span className="rounded-lg bg-slate-800/80 px-2.5 py-1 text-xs text-slate-300">
-            <strong className="text-emerald-400">{inOfficeCount}</strong> / {commuters.length} in office
-          </span>
-        </div>
-
-        {/* Dataset Switcher + Built-in Demo Scenario Jumpers */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-xl border border-slate-800 bg-slate-950 p-0.5 text-xs">
+    <div className="relative flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-800 bg-slate-900/90 px-3.5 py-2.5 shadow-lg">
+      {/* Left: Day Selector & Active Commuters */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="flex items-center gap-1 text-xs font-medium text-slate-400">
+          <Calendar className="h-3.5 w-3.5 text-sky-400" />
+          Day:
+        </span>
+        <div className="flex rounded-xl border border-slate-800 bg-slate-950 p-0.5">
+          {DAYS.map((d) => (
             <button
-              onClick={() => resetDemo("300")}
-              className={`rounded-lg px-2.5 py-1 font-medium transition ${
-                dataset === "300" ? "bg-emerald-500 text-slate-950" : "text-slate-400 hover:text-white"
+              key={d}
+              onClick={() => setDay(d)}
+              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                day === d
+                  ? "bg-sky-500 text-slate-950 shadow"
+                  : "text-slate-300 hover:bg-slate-800"
               }`}
             >
-              300 Commuters
+              {d}
             </button>
-            <button
-              onClick={() => resetDemo("sample24")}
-              className={`rounded-lg px-2.5 py-1 font-medium transition ${
-                dataset === "sample24" ? "bg-emerald-500 text-slate-950" : "text-slate-400 hover:text-white"
-              }`}
-            >
-              24 Sample Scenarios
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1">
-            <button
-              onClick={() => selectCommuter("E006")}
-              className="rounded-lg border border-emerald-500/40 bg-emerald-950/60 px-2 py-1 text-[11px] font-medium text-emerald-300 hover:bg-emerald-900/70"
-            >
-              E006 Hero Match
-            </button>
-            <button
-              onClick={() => selectCommuter("E024")}
-              className="rounded-lg border border-amber-500/40 bg-amber-950/60 px-2 py-1 text-[11px] font-medium text-amber-300 hover:bg-amber-900/70"
-            >
-              E024 No-Match
-            </button>
-            <button
-              onClick={() => selectCommuter("E010")}
-              className="rounded-lg border border-sky-500/40 bg-sky-950/60 px-2 py-1 text-[11px] font-medium text-sky-300 hover:bg-sky-900/70"
-            >
-              E010 Manyata
-            </button>
-          </div>
+          ))}
         </div>
+        <span className="rounded-lg bg-slate-800/80 px-2.5 py-1 text-xs text-slate-300">
+          <strong className="text-emerald-400">{inOfficeCount}</strong> commuting
+        </span>
       </div>
 
-      {/* Row 2: Filters & Nominatim Search */}
+      {/* Right: Core Filters & Area Search */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1 text-xs text-slate-400">
-          <Filter className="h-3.5 w-3.5" />
-        </div>
-
         <select
           value={filters.park}
           onChange={(e) => setFilter("park", e.target.value)}
+          aria-label="Filter by tech park"
           className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
         >
-          <option value="">All Tech Parks (4)</option>
+          <option value="">All Tech Parks</option>
           {offices.map((o) => (
             <option key={o.id} value={o.id}>
-              {o.id} — {o.name}
+              {o.name}
             </option>
           ))}
         </select>
@@ -126,25 +78,15 @@ export default function ControlBar({ onFlyTo }) {
         <select
           value={filters.company}
           onChange={(e) => setFilter("company", e.target.value)}
+          aria-label="Filter by company"
           className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
         >
-          <option value="">All Companies (6)</option>
+          <option value="">All Companies</option>
           {COMPANIES.map((c) => (
             <option key={c} value={c}>
               {c}
             </option>
           ))}
-        </select>
-
-        <select
-          value={filters.vehicle}
-          onChange={(e) => setFilter("vehicle", e.target.value)}
-          className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
-        >
-          <option value="">All Vehicles</option>
-          <option value="car">Car Drivers</option>
-          <option value="bike">Bike (1 pillion)</option>
-          <option value="none">Riders (No vehicle)</option>
         </select>
 
         <button
@@ -159,17 +101,81 @@ export default function ControlBar({ onFlyTo }) {
           Women-Only
         </button>
 
-        <form onSubmit={handleSearch} className="relative ml-auto flex items-center">
+        {/* Secondary options popover (Vehicle & Dataset Size) */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setShowMore((v) => !v)}
+            className={`flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+              showMore || filters.vehicle || dataset === "sample24"
+                ? "border-sky-500/60 bg-sky-950/50 text-sky-200"
+                : "border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-800"
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            More
+          </button>
+
+          {showMore && (
+            <div className="absolute right-0 top-10 z-[1300] w-60 space-y-3 rounded-xl border border-slate-700 bg-slate-900 p-3 text-xs shadow-2xl">
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-slate-400">Vehicle Type</label>
+                <select
+                  value={filters.vehicle}
+                  onChange={(e) => setFilter("vehicle", e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200"
+                >
+                  <option value="">All Vehicles</option>
+                  <option value="car">Car Drivers</option>
+                  <option value="bike">Two-Wheeler (1 seat)</option>
+                  <option value="none">Looking for Ride</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-slate-400">Sample Dataset</label>
+                <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-800 bg-slate-950 p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetDemo("300");
+                      setShowMore(false);
+                    }}
+                    className={`rounded-md py-1 font-medium ${
+                      dataset === "300" ? "bg-emerald-500 text-slate-950" : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    300 People
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetDemo("sample24");
+                      setShowMore(false);
+                    }}
+                    className={`rounded-md py-1 font-medium ${
+                      dataset === "sample24" ? "bg-emerald-500 text-slate-950" : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    24 Core Set
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Location Search */}
+        <form onSubmit={handleSearch} className="relative flex items-center">
           <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-400" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search area (Bellandur, Hebbal...)"
-            className="w-56 rounded-lg border border-slate-700 bg-slate-950 py-1.5 pl-8 pr-3 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+            placeholder="Search area..."
+            className="w-40 rounded-lg border border-slate-700 bg-slate-950 py-1.5 pl-8 pr-2.5 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-500 focus:outline-none sm:w-48"
           />
           {places.length > 0 && (
-            <div className="absolute right-0 top-9 z-[1200] w-72 rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-2xl">
+            <div className="absolute right-0 top-9 z-[1300] w-64 rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-2xl">
               {places.map((p, idx) => (
                 <button
                   key={idx}
