@@ -1,0 +1,162 @@
+[
+  {
+    "id": "S01",
+    "name": "Silk Board Metro / Hub",
+    "type": "metro",
+    "line": "ORR-Blue",
+    "lat": 12.9177,
+    "lon": 77.6238
+  },
+  {
+    "id": "S02",
+    "name": "HSR Layout (Agara) Stop",
+    "type": "metro",
+    "line": "ORR-Blue",
+    "lat": 12.9209,
+    "lon": 77.6478
+  },
+  {
+    "id": "S03",
+    "name": "Iblur Junction",
+    "type": "bus",
+    "line": "ORR-Blue",
+    "lat": 12.9212,
+    "lon": 77.6644
+  },
+  {
+    "id": "S04",
+    "name": "Bellandur Gate Metro",
+    "type": "metro",
+    "line": "ORR-Blue",
+    "lat": 12.9278,
+    "lon": 77.6762
+  },
+  {
+    "id": "S05",
+    "name": "Ecospace / ETV Gate",
+    "type": "metro",
+    "line": "ORR-Blue",
+    "lat": 12.931,
+    "lon": 77.6845
+  },
+  {
+    "id": "S06",
+    "name": "Kadubeesanahalli Metro",
+    "type": "metro",
+    "line": "ORR-Blue",
+    "lat": 12.9412,
+    "lon": 77.6978
+  },
+  {
+    "id": "S07",
+    "name": "Marathahalli Bridge Hub",
+    "type": "metro",
+    "line": "ORR-Blue",
+    "lat": 12.9569,
+    "lon": 77.7011
+  },
+  {
+    "id": "S08",
+    "name": "KR Puram Metro",
+    "type": "metro",
+    "line": "ORR-Blue",
+    "lat": 13.0002,
+    "lon": 77.6789
+  },
+  {
+    "id": "S09",
+    "name": "Nagawara / Manyata South",
+    "type": "metro",
+    "line": "ORR-Blue",
+    "lat": 13.0428,
+    "lon": 77.6194
+  },
+  {
+    "id": "S10",
+    "name": "Hebbal Flyover Hub",
+    "type": "metro",
+    "line": "ORR-Blue",
+    "lat": 13.0358,
+    "lon": 77.597
+  },
+  {
+    "id": "S11",
+    "name": "Yelahanka Old Town Bus",
+    "type": "bus",
+    "line": "Bellary-North",
+    "lat": 13.1005,
+    "lon": 77.596
+  },
+  {
+    "id": "S12",
+    "name": "Kodigehalli Gate Stop",
+    "type": "bus",
+    "line": "Bellary-North",
+    "lat": 13.063,
+    "lon": 77.592
+  },
+  {
+    "id": "S13",
+    "name": "Manyata Main Gate Bus",
+    "type": "bus",
+    "line": "Bellary-North",
+    "lat": 13.0462,
+    "lon": 77.6196
+  },
+  {
+    "id": "S14",
+    "name": "BTM Layout Jayadeva Metro",
+    "type": "metro",
+    "line": "Yellow-Hosur",
+    "lat": 12.9165,
+    "lon": 77.6012
+  },
+  {
+    "id": "S15",
+    "name": "Bommanahalli Metro",
+    "type": "metro",
+    "line": "Yellow-Hosur",
+    "lat": 12.9041,
+    "lon": 77.6248
+  },
+  {
+    "id": "S16",
+    "name": "Singasandra Metro",
+    "type": "metro",
+    "line": "Yellow-Hosur",
+    "lat": 12.8819,
+    "lon": 77.6442
+  },
+  {
+    "id": "S17",
+    "name": "Electronic City Metro",
+    "type": "metro",
+    "line": "Yellow-Hosur",
+    "lat": 12.8452,
+    "lon": 77.6616
+  },
+  {
+    "id": "S18",
+    "name": "Indiranagar Metro",
+    "type": "metro",
+    "line": "Purple-Line",
+    "lat": 12.9784,
+    "lon": 77.6408
+  },
+  {
+    "id": "S19",
+    "name": "Baiyappanahalli / BGM Metro",
+    "type": "metro",
+    "line": "Purple-Line",
+    "lat": 12.9907,
+    "lon": 77.6525
+  },
+  {
+    "id": "S20",
+    "name": "Whitefield Kadugodi Metro",
+    "type": "metro",
+    "line": "Purple-Line",
+    "lat": 12.9958,
+    "lon": 77.7592
+  }
+]
